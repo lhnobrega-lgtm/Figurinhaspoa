@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Figurinhas Copa 2026 POA</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- Firebase SDK -->
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+<style>
+:root {
+  --bg:     #050810;
+  --bg2:    #080D1A;
+  --navy:   #002147;
+  --navy2:  #001030;
+  --red:    #C8102E;
+  --gold:   #F0C030;
+  --gold2:  #9A7010;
+  --green:  #00A550;
+  --green2: #006633;
+  --wapp:   #25D366;
+  --wapp2:  #075E54;
+  --card:   rgba(255,255,255,0.04);
+  --border: rgba(255,255,255,0.08);
+  --text:   #F0F2F8;
+  --muted:  rgba(220,225,240,0.42);
+  --silver: #B8C0CC;
+}
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; overflow-x:hidden; }
+input,button { font-family:'DM Sans',sans-serif; }
+input::placeholder { color:rgba(220,225,240,0.2); }
+::-webkit-scrollbar { display:none; }
+
+/* ── SCREENS ── */
+.screen { display:none; min-height:100vh; }
+.screen.active { display:block; }
+
+/* ── LOADING ── */
+#screen-loading {
+  display:none;
+}
+#screen-loading.active {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  min-height:100vh; gap:20px;
+}
+.loading-trophy { height:80px; animation:float 2s ease-in-out infinite; filter:drop-shadow(0 0 30px rgba(240,192,48,0.5)); }
+.loading-text { color:var(--muted); font-weight:700; letter-spacing:3px; font-size:11px; text-transform:uppercase; }
+
+/* ── REGISTER ── */
+#screen-register { background:var(--bg); }
+.hero-section {
+  background:linear-gradient(180deg,var(--navy2) 0%,rgba(0,21,47,0.95) 60%,var(--bg) 100%);
+  padding-bottom:20px; overflow:hidden; position:relative;
+}
+.hero-stars { position:absolute; inset:0; pointer-events:none; }
+.star { position:absolute; border-radius:50%; background:#fff; animation:twinkle 3s ease-in-out infinite; }
+.hero-trophy-wrap { display:flex; justify-content:center; padding-top:32px; position:relative; z-index:2; }
+.hero-trophy { height:220px; filter:drop-shadow(0 0 40px rgba(240,192,48,0.6)) brightness(1.1); animation:float 4s ease-in-out infinite; }
+.hero-rays { position:absolute; inset:0; display:flex; justify-content:center; overflow:hidden; opacity:.12; pointer-events:none; }
+.ray { position:absolute; bottom:0; width:1px; background:linear-gradient(to top,rgba(240,192,48,0.8),transparent); transform-origin:bottom center; }
+.hero-title-wrap { text-align:center; padding:16px 24px 0; position:relative; z-index:2; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px; margin-bottom:10px;
+  background:rgba(200,16,46,0.15); border:1px solid rgba(200,16,46,0.3);
+  border-radius:99px; padding:4px 14px;
+}
+.hero-badge-dot { width:6px; height:6px; border-radius:50%; background:var(--red); animation:blink 1.5s ease-in-out infinite; }
+.hero-badge-text { font-size:11px; font-weight:800; color:var(--red); letter-spacing:2px; text-transform:uppercase; }
+.hero-title {
+  font-family:'Bebas Neue',sans-serif; font-size:42px; letter-spacing:3px; line-height:1; margin:0 0 4px;
+  background:linear-gradient(180deg,#fff 0%,var(--gold) 100%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.hero-city { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:6px; color:var(--silver); opacity:.7; }
+.flags-strip {
+  margin-top:16px; padding:10px 0; background:rgba(255,255,255,0.03);
+  border-top:1px solid rgba(255,255,255,0.06); text-align:center;
+  font-size:20px; letter-spacing:2px; overflow:hidden; white-space:nowrap;
+}
+.register-body { padding:20px 18px 40px; }
+.join-btn-big {
+  display:flex; align-items:center; gap:12; padding:16px 20px; border-radius:16px; border:none;
+  background:linear-gradient(135deg,var(--wapp2),var(--wapp)); cursor:pointer; width:100%;
+  text-decoration:none; margin-bottom:20px;
+  box-shadow:0 8px 40px rgba(37,211,102,0.35); animation:ctaPulse 2.5s ease-in-out infinite;
+}
+.join-btn-big-icon { width:44px; height:44px; border-radius:99px; background:rgba(255,255,255,0.2); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.join-btn-big-text { flex:1; text-align:left; }
+.join-btn-big-title { font-weight:900; font-size:17px; color:#fff; line-height:1.2; }
+.join-btn-big-sub { font-size:13px; color:rgba(255,255,255,0.8); margin-top:3px; font-weight:600; }
+.join-btn-big-arrow { color:#fff; font-size:20px; font-weight:700; }
+.form-card {
+  background:linear-gradient(160deg,rgba(0,33,71,0.6),rgba(8,13,26,0.8));
+  border:1px solid rgba(255,255,255,0.09); border-radius:20px; padding:22px;
+  overflow:hidden; position:relative; margin-bottom:20px;
+}
+.form-card-accent { position:absolute; left:0; top:20%; bottom:20%; width:3px; border-radius:0 3px 3px 0; background:linear-gradient(180deg,var(--navy),var(--red),var(--gold)); }
+.form-title { font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:1.5px; color:var(--gold); margin-bottom:4px; padding-left:10px; }
+.form-desc { font-size:13px; color:var(--muted); margin-bottom:18px; font-weight:500; line-height:1.6; padding-left:10px; }
+.form-label { font-size:11px; font-weight:800; color:var(--gold); letter-spacing:2px; text-transform:uppercase; display:block; margin-bottom:5px; }
+.form-input {
+  width:100%; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1);
+  border-radius:10px; padding:12px 14px; color:var(--text); font-size:15px; outline:none; margin-bottom:14px;
+}
+.form-input:focus { border-color:rgba(240,192,48,0.4); }
+.form-error { color:var(--red); font-size:13px; font-weight:700; margin-bottom:12px; display:none; }
+.form-submit {
+  width:100%; padding:15px; border-radius:12px; border:none; cursor:pointer;
+  background:linear-gradient(135deg,var(--navy),var(--red)); color:#fff;
+  font-weight:800; font-size:16px; letter-spacing:.5px;
+  box-shadow:0 8px 30px rgba(200,16,46,0.3);
+}
+.how-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.how-item { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; }
+.how-item-icon { font-size:24px; margin-bottom:6px; }
+.how-item-title { font-weight:800; font-size:13px; margin-bottom:3px; }
+.how-item-desc { font-size:11px; color:var(--muted); line-height:1.5; }
+.section-label { font-family:'Bebas Neue',sans-serif; font-size:18px; letter-spacing:2px; color:var(--muted); margin-bottom:12px; }
+
+/* ── MAIN APP ── */
+#screen-app { display:none; flex-direction:column; }
+#screen-app.active { display:flex; }
+.app-header {
+  position:sticky; top:0; z-index:100;
+  background:rgba(5,8,16,0.97); backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.header-stripe { height:3px; background:linear-gradient(90deg,var(--green),var(--gold),var(--red),var(--navy)); }
+.header-inner { padding:9px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.header-logo { display:flex; align-items:center; gap:8px; }
+.header-trophy { height:28px; filter:drop-shadow(0 0 8px rgba(240,192,48,0.5)); }
+.header-logo-text { font-family:'Bebas Neue',sans-serif; font-size:17px; letter-spacing:1px; background:linear-gradient(90deg,var(--gold),#fff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.header-logo-sub { font-size:9px; color:var(--muted); font-weight:700; letter-spacing:1px; }
+.header-group-btn {
+  display:flex; align-items:center; gap:5px; padding:5px 12px; border-radius:99px;
+  background:rgba(37,211,102,0.12); border:1px solid rgba(37,211,102,0.3);
+  color:var(--wapp); font-size:11px; font-weight:800; text-decoration:none;
+}
+.app-content { flex:1; overflow-y:auto; }
+.tab-content { display:none; padding-bottom:90px; }
+.tab-content.active { display:block; }
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0; z-index:100;
+  display:flex; background:rgba(8,13,26,0.98); border-top:1px solid rgba(255,255,255,0.06);
+  backdrop-filter:blur(20px);
+}
+.nav-btn {
+  flex:1; padding:12px 4px 10px; background:none; border:none; border-top:2px solid transparent;
+  color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.5px;
+  cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; transition:color .2s;
+}
+.nav-btn.active { color:var(--gold); border-top-color:var(--gold); }
+.nav-btn-icon { font-size:22px; }
+
+/* ── TRACKER ── */
+.stats-bar { margin:12px 14px 0; border-radius:14px; overflow:hidden; background:linear-gradient(135deg,rgba(0,33,71,0.7),rgba(200,16,46,0.15)); border:1px solid rgba(255,255,255,0.08); }
+.stats-progress { height:4px; background:linear-gradient(90deg,var(--green) var(--pct,0%),rgba(255,255,255,0.06) var(--pct,0%)); transition:background .5s; }
+.stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:12px 16px; }
+.stat-val { font-family:'Bebas Neue',sans-serif; font-size:24px; line-height:1; }
+.stat-lbl { font-size:9px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-top:2px; }
+.stat-val.green { color:var(--green); }
+.stat-val.gold { color:var(--gold); }
+.stat-val.red { color:var(--red); }
+.stat-val.silver { color:var(--silver); }
+.join-mini {
+  display:flex; align-items:center; gap:10px; padding:10px 14px; margin:10px 14px 0;
+  background:rgba(37,211,102,0.08); border:1px solid rgba(37,211,102,0.25); border-radius:12px;
+  text-decoration:none; cursor:pointer;
+}
+.join-mini-icon { width:32px; height:32px; border-radius:99px; background:rgba(37,211,102,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.join-mini-title { font-weight:800; font-size:13px; color:var(--wapp); }
+.join-mini-sub { font-size:11px; color:rgba(37,211,102,0.6); }
+.join-mini-arrow { color:var(--wapp); font-size:16px; margin-left:auto; }
+.legend { display:flex; gap:14px; padding:10px 14px 0; font-size:11px; font-weight:700; }
+.legend-item.green { color:var(--green); }
+.legend-item.gold { color:var(--gold); }
+.legend-item.muted { color:var(--muted); }
+.hint-bar { margin:8px 14px 0; background:rgba(240,192,48,0.05); border:1px solid rgba(240,192,48,0.13); border-radius:10px; padding:8px 12px; font-size:12px; color:var(--muted); font-weight:600; }
+.filter-tabs { display:flex; gap:6px; padding:8px 14px 0; overflow-x:auto; }
+.filter-tab { flex-shrink:0; padding:6px 14px; border-radius:99px; cursor:pointer; border:1px solid var(--border); background:none; color:var(--muted); font-weight:700; font-size:12px; transition:all .2s; }
+.filter-tab.active-all { border-color:var(--muted); color:var(--text); }
+.filter-tab.active-have { border-color:var(--green); background:rgba(0,165,80,0.1); color:var(--green); }
+.filter-tab.active-rep { border-color:var(--gold); background:rgba(240,192,48,0.1); color:var(--gold); }
+.filter-tab.active-miss { border-color:var(--red); background:rgba(200,16,46,0.1); color:var(--red); }
+.search-wrap { padding:8px 14px 0; position:relative; }
+.search-icon { position:absolute; left:26px; top:50%; transform:translateY(-50%); font-size:14px; pointer-events:none; }
+.search-input { width:100%; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:10px; padding:10px 12px 10px 34px; color:var(--text); font-size:14px; outline:none; }
+.sections-wrap { padding:0 14px; }
+.section-header { display:flex; align-items:center; gap:8px; margin-top:16px; margin-bottom:8px; position:sticky; top:52px; z-index:5; background:linear-gradient(var(--bg) 80%,transparent); padding:4px 0; }
+.section-flag { font-size:18px; }
+.section-name { font-family:'Bebas Neue',sans-serif; font-size:16px; letter-spacing:1px; color:rgba(255,255,255,.85); }
+.section-range { font-family:monospace; font-size:10px; color:var(--muted); margin-left:auto; }
+.stk-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(50px,1fr)); gap:5px; }
+.stk {
+  aspect-ratio:1; border-radius:8px; cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:monospace; font-size:11px; font-weight:700; user-select:none;
+  background:rgba(255,255,255,0.04); border:1.5px solid var(--border); color:var(--muted);
+  transition:transform .1s; position:relative;
+}
+.stk:active { transform:scale(.88); }
+.stk.have { background:rgba(0,165,80,0.11); border-color:var(--green); color:var(--green); }
+.stk.rep { background:rgba(240,192,48,0.13); border-color:var(--gold); color:var(--gold); }
+.stk-check { font-size:9px; margin-top:1px; }
+.stk-qty { font-size:8px; margin-top:1px; font-weight:800; }
+.stk.hidden { display:none; }
+.section-hidden { display:none; }
+
+/* ── QTY MODAL ── */
+.modal-overlay { position:fixed; inset:0; z-index:900; background:rgba(0,0,0,0.85); backdrop-filter:blur(12px); display:none; align-items:center; justify-content:center; padding:20px; }
+.modal-overlay.open { display:flex; }
+.qty-modal { background:linear-gradient(160deg,#0D1525,#080D1A); border:1px solid rgba(240,192,48,0.2); border-radius:24px; padding:0 0 20px; width:100%; max-width:300px; text-align:center; box-shadow:0 40px 100px rgba(0,0,0,0.9); overflow:hidden; }
+.qty-modal-header { background:linear-gradient(90deg,var(--navy),var(--red)); padding:16px; margin-bottom:20px; display:flex; align-items:center; justify-content:center; gap:10px; }
+.qty-modal-trophy { height:32px; }
+.qty-modal-num-label { font-family:'Bebas Neue',sans-serif; font-size:11px; letter-spacing:3px; color:rgba(255,255,255,0.6); }
+.qty-modal-num { font-family:'Bebas Neue',sans-serif; font-size:36px; color:var(--gold); line-height:1; }
+.qty-modal-body { padding:0 24px; }
+.qty-modal-desc { font-size:13px; color:var(--muted); margin-bottom:20px; font-weight:500; }
+.qty-counter { display:flex; align-items:center; justify-content:center; gap:20px; margin-bottom:16px; }
+.qty-btn { width:50px; height:50px; border-radius:99px; border:1.5px solid; font-size:28px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.qty-btn-minus { border-color:rgba(200,16,46,0.4); background:rgba(200,16,46,0.1); color:var(--red); }
+.qty-btn-plus { border-color:rgba(240,192,48,0.4); background:rgba(240,192,48,0.1); color:var(--gold); }
+.qty-display { min-width:72px; }
+.qty-val { font-family:'Bebas Neue',sans-serif; font-size:68px; line-height:1; }
+.qty-val.is-zero { color:var(--green); }
+.qty-val.is-rep { color:var(--gold); }
+.qty-sub { font-size:10px; color:var(--muted); font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+.qty-hint { font-size:12px; margin-bottom:18px; border-radius:10px; padding:8px 12px; }
+.qty-hint.zero { background:rgba(0,165,80,0.07); border:1px solid rgba(0,165,80,0.15); color:var(--green); }
+.qty-hint.rep { background:rgba(240,192,48,0.07); border:1px solid rgba(240,192,48,0.15); color:var(--gold); }
+.qty-confirm { width:100%; padding:14px; border-radius:12px; border:none; cursor:pointer; font-weight:800; font-size:15px; margin-bottom:8px; color:#000; }
+.qty-confirm.is-zero { background:linear-gradient(135deg,var(--green2),var(--green)); }
+.qty-confirm.is-rep { background:linear-gradient(135deg,var(--gold2),var(--gold)); }
+.qty-remove { width:100%; padding:10px; border-radius:12px; border:none; background:transparent; color:var(--red); font-weight:700; font-size:13px; cursor:pointer; }
+
+/* ── MATCHES ── */
+.matches-header { display:flex; align-items:center; justify-content:space-between; padding:14px 14px 0; }
+.matches-title { font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:1px; }
+.matches-ts { font-size:11px; color:var(--muted); margin-top:2px; }
+.refresh-btn { padding:8px 14px; border-radius:99px; border:1px solid var(--border); background:none; color:var(--muted); font-weight:700; font-size:12px; cursor:pointer; }
+.matches-list { padding:0 14px; }
+.match-card { background:linear-gradient(160deg,rgba(0,33,71,0.5),rgba(8,13,26,0.7)); border:1px solid var(--border); border-radius:18px; padding:16px; margin-top:12px; overflow:hidden; position:relative; }
+.match-card.top { border-color:rgba(240,192,48,0.3); }
+.match-card-stripe { position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--navy),var(--red),var(--gold)); }
+.match-user-row { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.match-avatar { width:46px; height:46px; border-radius:99px; flex-shrink:0; background:linear-gradient(135deg,var(--navy),var(--red)); display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:22px; color:#fff; border:2px solid rgba(240,192,48,0.3); }
+.match-name { font-weight:800; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.match-phone { font-size:12px; color:var(--muted); }
+.match-score-box { flex-shrink:0; text-align:center; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:10px; padding:6px 10px; }
+.match-score-box.top { background:rgba(240,192,48,0.1); border-color:rgba(240,192,48,0.25); }
+.match-score-val { font-family:'Bebas Neue',sans-serif; font-size:24px; line-height:1; }
+.match-score-lbl { font-size:9px; color:var(--muted); font-weight:700; text-transform:uppercase; }
+.match-section { margin-bottom:10px; }
+.match-section-title { font-size:11px; font-weight:800; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; }
+.match-section-title.gold { color:var(--gold); }
+.match-section-title.green { color:var(--green); }
+.match-nums { display:flex; flex-wrap:wrap; gap:4px; }
+.match-num { border-radius:6px; padding:2px 7px; font-size:12px; font-family:monospace; font-weight:600; border:1px solid; }
+.match-num.gold { background:rgba(240,192,48,0.1); color:var(--gold); border-color:rgba(240,192,48,0.22); }
+.match-num.green { background:rgba(0,165,80,0.1); color:var(--green); border-color:rgba(0,165,80,0.2); }
+.match-more { color:var(--muted); font-size:12px; align-self:center; }
+.match-wapp-btn { width:100%; padding:12px; border-radius:12px; border:none; cursor:pointer; background:linear-gradient(135deg,var(--wapp2),var(--wapp)); color:#fff; font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; gap:8px; box-shadow:0 4px 20px rgba(37,211,102,0.25); }
+.empty-state { text-align:center; padding:50px 20px; }
+.empty-trophy { height:80px; opacity:.25; margin-bottom:16px; }
+.empty-title { font-weight:700; font-size:16px; margin-bottom:8px; }
+.empty-desc { color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:20px; }
+.loading-matches { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:60px 20px; gap:16px; }
+.loading-matches-trophy { height:70px; animation:float 2s ease-in-out infinite; opacity:.6; filter:drop-shadow(0 0 20px rgba(240,192,48,0.4)); }
+.loading-matches-text { color:var(--muted); font-weight:700; letter-spacing:2px; font-size:12px; text-transform:uppercase; }
+
+/* ── PROFILE ── */
+.profile-wrap { padding:16px 14px 90px; }
+.profile-card { border-radius:20px; overflow:hidden; margin-bottom:14px; position:relative; background:linear-gradient(160deg,var(--navy2),rgba(200,16,46,0.2)); border:1px solid rgba(255,255,255,0.08); }
+.profile-trophy-bg { position:absolute; right:-20px; top:-20px; opacity:.12; }
+.profile-trophy-bg img { height:180px; filter:grayscale(1); }
+.profile-card-inner { padding:24px 20px; text-align:center; position:relative; z-index:1; }
+.profile-avatar { width:72px; height:72px; border-radius:99px; margin:0 auto 12px; background:linear-gradient(135deg,var(--navy),var(--red)); display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:32px; color:#fff; border:3px solid rgba(240,192,48,0.4); }
+.profile-name { font-family:'Bebas Neue',sans-serif; font-size:26px; letter-spacing:1px; }
+.profile-phone { font-size:13px; color:var(--muted); margin-top:2px; }
+.profile-pct { display:inline-flex; align-items:center; gap:6px; margin-top:10px; background:rgba(240,192,48,0.1); border:1px solid rgba(240,192,48,0.2); border-radius:99px; padding:5px 14px; font-size:13px; font-weight:800; color:var(--gold); }
+.profile-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+.profile-stat { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:12px; text-align:center; }
+.profile-stat-val { font-family:'Bebas Neue',sans-serif; font-size:28px; line-height:1; }
+.profile-stat-lbl { font-size:10px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-top:3px; }
+.profile-info { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:14px 16px; margin-bottom:10px; font-size:13px; color:var(--muted); line-height:1.7; font-weight:500; }
+.logout-btn { width:100%; padding:13px; border-radius:12px; border:1px solid rgba(200,16,46,0.3); background:rgba(200,16,46,0.07); color:var(--red); font-weight:700; font-size:14px; cursor:pointer; }
+.join-big-wrap { margin-bottom:14px; }
+.join-big-wrap a { display:flex; align-items:center; gap:12px; padding:16px 18px; border-radius:14px; background:linear-gradient(135deg,var(--wapp2),var(--wapp)); text-decoration:none; box-shadow:0 6px 30px rgba(37,211,102,0.3); animation:ctaPulse 2.5s ease-in-out infinite; }
+.join-big-wrap .jt { font-weight:900; font-size:16px; color:#fff; }
+.join-big-wrap .js { font-size:12px; color:rgba(255,255,255,0.8); margin-top:2px; font-weight:600; }
+
+/* ── ANIMATIONS ── */
+@keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)} }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:.3} }
+@keyframes twinkle { 0%,100%{opacity:.2}50%{opacity:.8} }
+@keyframes ctaPulse { 0%,100%{box-shadow:0 8px 40px rgba(37,211,102,0.35)}50%{box-shadow:0 8px 60px rgba(37,211,102,0.6)} }
+</style>
+
+</head>
+<body>
+
+<!-- ══ DOWNLOAD BANNER ══ -->
+
+<div id="dlBanner" style="background:linear-gradient(135deg,#075E54,#25D366);padding:14px 16px;display:flex;align-items:center;gap:12px;position:relative;z-index:9999;">
+  <div style="flex:1;">
+    <div style="font-weight:900;font-size:14px;color:#fff;line-height:1.2;">📲 Salve o app no seu celular</div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.8);margin-top:2px;">Funciona offline · Dados no Firebase</div>
+  </div>
+  <button onclick="downloadSelf()" style="background:#fff;color:#075E54;font-weight:800;font-size:13px;padding:10px 16px;border-radius:10px;border:none;cursor:pointer;white-space:nowrap;">⬇ Baixar</button>
+  <button onclick="document.getElementById('dlBanner').style.display='none'" style="background:rgba(255,255,255,0.2);color:#fff;font-size:18px;padding:8px 10px;border-radius:8px;border:none;cursor:pointer;">×</button>
+</div>
+
+<!-- ══ LOADING ══ -->
+
+<div id="screen-loading" class="screen active">
+  <img class="loading-trophy"
+    src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/FIFA_World_Cup_Trophy_2015.jpg/100px-FIFA_World_Cup_Trophy_2015.jpg"
+    alt="🏆" onerror="this.textContent='🏆';this.style.fontSize='60px'">
+  <div class="loading-text">Carregando...</div>
+</div>
+
+<!-- ══ REGISTER ══ -->
+
+<div id="screen-register" class="screen">
+  <div class="hero-section">
+    <div class="hero-stars" id="heroStars"></div>
+    <div class="hero-rays" id="heroRays"></div>
+    <div class="hero-trophy-wrap">
+      <img class="hero-trophy"
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/FIFA_World_Cup_Trophy_2015.jpg/300px-FIFA_World_Cup_Trophy_2015.jpg"
+        alt="🏆" onerror="this.style.fontSize='120px';this.alt='🏆';this.style.height='auto'">
+    </div>
+    <div class="hero-title-wrap">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        <span class="hero-badge-text">Grupo Oficial · Porto Alegre</span>
+      </div>
+      <h1 class="hero-title">Figurinhas Copa 2026</h1>
+      <div class="hero-city">Porto Alegre</div>
+    </div>
+    <div class="flags-strip">🇧🇷🇦🇷🇫🇷🇩🇪🇪🇸🇵🇹🇳🇱🇺🇸🇲🇽🇯🇵🇰🇷🇸🇳🇲🇦🇺🇾🇨🇴🇨🇦</div>
+  </div>
+
+  <div class="register-body">
+    <!-- JOIN BUTTON -->
+    <a href="http://bit.ly/4cPqP4k" target="_blank" class="join-btn-big">
+      <div class="join-btn-big-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      </div>
+      <div class="join-btn-big-text">
+        <div class="join-btn-big-title">🏆 Entre no melhor grupo de Porto Alegre</div>
+        <div class="join-btn-big-sub">Grupo gratuito no WhatsApp · Trocas em POA</div>
+      </div>
+      <div class="join-btn-big-arrow">→</div>
+    </a>
+
+```
+<!-- FORM -->
+<div class="form-card">
+  <div class="form-card-accent"></div>
+  <div class="form-title">Cadastre-se para trocar</div>
+  <div class="form-desc">O sistema cruza suas figurinhas com o grupo e te conecta com quem pode trocar.</div>
+  <label class="form-label">Seu nome</label>
+  <input class="form-input" id="inputName" type="text" placeholder="Ex: João Silva" autocomplete="name">
+  <label class="form-label">WhatsApp (com DDD)</label>
+  <input class="form-input" id="inputPhone" type="tel" placeholder="51 9 9999-9999" autocomplete="tel">
+  <div class="form-error" id="formError"></div>
+  <button class="form-submit" id="btnRegister">✦ Entrar no sistema de trocas</button>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="section-label">Como funciona</div>
+<div class="how-grid">
+  <div class="how-item"><div class="how-item-icon">🟩</div><div class="how-item-title">1º toque</div><div class="how-item-desc">Marco que tenho a figurinha colada</div></div>
+  <div class="how-item"><div class="how-item-icon">🟨</div><div class="how-item-title">2º toque</div><div class="how-item-desc">Defino quantas repetidas tenho</div></div>
+  <div class="how-item"><div class="how-item-icon">🤝</div><div class="how-item-title">Matches</div><div class="how-item-desc">O sistema encontra quem pode trocar com você</div></div>
+  <div class="how-item"><div class="how-item-icon">💬</div><div class="how-item-title">WhatsApp</div><div class="how-item-desc">Abre direto com a mensagem já escrita</div></div>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+
+<div id="screen-app" class="screen">
+  <div class="app-header">
+    <div class="header-stripe"></div>
+    <div class="header-inner">
+      <div class="header-logo">
+        <img class="header-trophy"
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/FIFA_World_Cup_Trophy_2015.jpg/40px-FIFA_World_Cup_Trophy_2015.jpg"
+          alt="🏆" onerror="this.textContent='🏆';this.style.height='auto'">
+        <div>
+          <div class="header-logo-text">Figurinhas Copa 2026</div>
+          <div class="header-logo-sub" id="headerSub">PORTO ALEGRE</div>
+        </div>
+      </div>
+      <a href="http://bit.ly/4cPqP4k" target="_blank" class="header-group-btn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Grupo
+      </a>
+    </div>
+  </div>
+
+  <div class="app-content">
+    <!-- TRACKER TAB -->
+    <div id="tab-tracker" class="tab-content active">
+      <div class="stats-bar">
+        <div class="stats-progress" id="statsProgress"></div>
+        <div class="stats-grid">
+          <div><div class="stat-val green" id="statColadas">0</div><div class="stat-lbl">Coladas</div></div>
+          <div><div class="stat-val gold" id="statRep">0</div><div class="stat-lbl">Repetidas</div></div>
+          <div><div class="stat-val red" id="statMiss">980</div><div class="stat-lbl">Faltando</div></div>
+          <div><div class="stat-val silver" id="statPct">0%</div><div class="stat-lbl">Completo</div></div>
+        </div>
+      </div>
+
+```
+  <a href="http://bit.ly/4cPqP4k" target="_blank" class="join-mini">
+    <div class="join-mini-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </div>
+    <div>
+      <div class="join-mini-title">Figurinhas Copa 2026 POA</div>
+      <div class="join-mini-sub">Toque para entrar no grupo · bit.ly/4cPqP4k</div>
+    </div>
+    <div class="join-mini-arrow">→</div>
+  </a>
+
+  <div class="legend">
+    <span class="legend-item muted">⬜ Faltando</span>
+    <span class="legend-item green">🟩 Tenho</span>
+    <span class="legend-item gold">🟨 Repetida</span>
+  </div>
+  <div class="hint-bar">1º toque → tenho · 2º toque → define quantas repetidas</div>
+
+  <div class="filter-tabs" id="filterTabs">
+    <button class="filter-tab active-all" data-filter="all">Todas (980)</button>
+    <button class="filter-tab" data-filter="have">Tenho (<span id="ftHave">0</span>)</button>
+    <button class="filter-tab" data-filter="rep">Repetidas (<span id="ftRep">0</span>)</button>
+    <button class="filter-tab" data-filter="miss">Faltando (<span id="ftMiss">980</span>)</button>
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" id="searchInput" type="number" inputmode="numeric" placeholder="Buscar nº da figurinha...">
+  </div>
+
+  <div class="sections-wrap" id="sectionsWrap"></div>
+</div>
+
+<!-- MATCHES TAB -->
+<div id="tab-matches" class="tab-content">
+  <div class="matches-header">
+    <div>
+      <div class="matches-title" id="matchesTitle">Matches</div>
+      <div class="matches-ts" id="matchesTs"></div>
+    </div>
+    <button class="refresh-btn" id="btnRefresh">🔄 Atualizar</button>
+  </div>
+  <a href="http://bit.ly/4cPqP4k" target="_blank" class="join-mini" style="margin:10px 14px 0">
+    <div class="join-mini-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    </div>
+    <div><div class="join-mini-title">Figurinhas Copa 2026 POA</div><div class="join-mini-sub">Compartilhe o link com seus amigos!</div></div>
+    <div class="join-mini-arrow">→</div>
+  </a>
+  <div class="matches-list" id="matchesList"></div>
+</div>
+
+<!-- PROFILE TAB -->
+<div id="tab-profile" class="tab-content">
+  <div class="profile-wrap">
+    <div class="profile-card">
+      <div class="profile-trophy-bg">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/FIFA_World_Cup_Trophy_2015.jpg/200px-FIFA_World_Cup_Trophy_2015.jpg" alt="" onerror="this.style.display='none'">
+      </div>
+      <div class="profile-card-inner">
+        <div class="profile-avatar" id="profileAvatar">?</div>
+        <div class="profile-name" id="profileName">-</div>
+        <div class="profile-phone" id="profilePhone">-</div>
+        <div class="profile-pct" id="profilePct">🏆 0% completo</div>
+      </div>
+    </div>
+    <div class="profile-stats">
+      <div class="profile-stat"><div class="profile-stat-val" id="pColadas" style="color:var(--green)">0</div><div class="profile-stat-lbl">Coladas</div></div>
+      <div class="profile-stat"><div class="profile-stat-val" id="pRep" style="color:var(--gold)">0</div><div class="profile-stat-lbl">Repetidas</div></div>
+      <div class="profile-stat"><div class="profile-stat-val" id="pMiss" style="color:var(--red)">980</div><div class="profile-stat-lbl">Faltando</div></div>
+      <div class="profile-stat"><div class="profile-stat-val" id="pExtras" style="color:var(--muted)">0</div><div class="profile-stat-lbl">Extras total</div></div>
+    </div>
+    <div class="join-big-wrap">
+      <a href="http://bit.ly/4cPqP4k" target="_blank">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="white" style="flex-shrink:0"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <div><div class="jt">🏆 Entre no melhor grupo de Porto Alegre</div><div class="js">Grupo gratuito no WhatsApp · bit.ly/4cPqP4k</div></div>
+      </a>
+    </div>
+    <div class="profile-info">💡 Seu perfil é visível apenas para outros membros do grupo para cruzar os matches de troca. Nenhum dado é usado para outros fins.</div>
+    <button class="logout-btn" id="btnLogout">Sair da conta</button>
+  </div>
+</div>
+```
+
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-tab="tracker"><span class="nav-btn-icon">📋</span>Minhas</button>
+    <button class="nav-btn" data-tab="matches"><span class="nav-btn-icon">🤝</span>Matches</button>
+    <button class="nav-btn" data-tab="profile"><span class="nav-btn-icon">👤</span>Perfil</button>
+  </div>
+</div>
+
+<!-- ══ QTY MODAL ══ -->
+
+<div class="modal-overlay" id="qtyModal">
+  <div class="qty-modal">
+    <div class="qty-modal-header">
+      <img class="qty-modal-trophy"
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/FIFA_World_Cup_Trophy_2015.jpg/50px-FIFA_World_Cup_Trophy_2015.jpg"
+        alt="" onerror="this.style.display='none'">
+      <div>
+        <div class="qty-modal-num-label">FIGURINHA</div>
+        <div class="qty-modal-num" id="qtyModalNum">#000</div>
+      </div>
+    </div>
+    <div class="qty-modal-body">
+      <div class="qty-modal-desc">Quantas repetidas você tem pra trocar?</div>
+      <div class="qty-counter">
+        <button class="qty-btn qty-btn-minus" id="qtyMinus">−</button>
+        <div class="qty-display">
+          <div class="qty-val" id="qtyVal">0</div>
+          <div class="qty-sub" id="qtySub">colada</div>
+        </div>
+        <button class="qty-btn qty-btn-plus" id="qtyPlus">+</button>
+      </div>
+      <div class="qty-hint" id="qtyHint"></div>
+      <button class="qty-confirm" id="qtyConfirm">Confirmar</button>
+      <button class="qty-remove" id="qtyRemove">✕ Marcar como faltando</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  FIREBASE INIT
+// ════════════════════════════════════════
+const firebaseConfig = {
+  apiKey: "AIzaSyBxgBiUOz9nvtPpsptBY68pjlSnXhuoJMI",
+  authDomain: "figurinhas-347d0.firebaseapp.com",
+  projectId: "figurinhas-347d0",
+  storageBucket: "figurinhas-347d0.firebasestorage.app",
+  messagingSenderId: "946282074531",
+  appId: "1:946282074531:web:c0fa09dcb69d3cef820a16",
+  measurementId: "G-EDQKZPKG63"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// ════════════════════════════════════════
+//  SECTIONS DATA
+// ════════════════════════════════════════
+const SECTIONS = [
+  {n:"Apresentação",f:"🌎",s:1,e:20},{n:"Estádios",f:"🏟️",s:21,e:50},
+  {n:"Brasil",f:"🇧🇷",s:51,e:72},{n:"Argentina",f:"🇦🇷",s:73,e:94},
+  {n:"França",f:"🇫🇷",s:95,e:116},{n:"Alemanha",f:"🇩🇪",s:117,e:138},
+  {n:"Espanha",f:"🇪🇸",s:139,e:160},{n:"Portugal",f:"🇵🇹",s:161,e:182},
+  {n:"Inglaterra",f:"🏴󠁧󠁢󠁥󠁮󠁧󠁿",s:183,e:204},{n:"Holanda",f:"🇳🇱",s:205,e:226},
+  {n:"Bélgica",f:"🇧🇪",s:227,e:248},{n:"Itália",f:"🇮🇹",s:249,e:270},
+  {n:"Croácia",f:"🇭🇷",s:271,e:292},{n:"Marrocos",f:"🇲🇦",s:293,e:314},
+  {n:"Japão",f:"🇯🇵",s:315,e:336},{n:"Senegal",f:"🇸🇳",s:337,e:358},
+  {n:"EUA",f:"🇺🇸",s:359,e:380},{n:"México",f:"🇲🇽",s:381,e:402},
+  {n:"Canadá",f:"🇨🇦",s:403,e:424},{n:"Colômbia",f:"🇨🇴",s:425,e:446},
+  {n:"Uruguai",f:"🇺🇾",s:447,e:468},{n:"Equador",f:"🇪🇨",s:469,e:490},
+  {n:"Coreia",f:"🇰🇷",s:491,e:512},{n:"Austrália",f:"🇦🇺",s:513,e:534},
+  {n:"Suíça",f:"🇨🇭",s:535,e:556},{n:"Dinamarca",f:"🇩🇰",s:557,e:578},
+  {n:"Polônia",f:"🇵🇱",s:579,e:600},{n:"Turquia",f:"🇹🇷",s:601,e:622},
+  {n:"Arábia Saudita",f:"🇸🇦",s:623,e:644},{n:"Irã",f:"🇮🇷",s:645,e:666},
+  {n:"Gana",f:"🇬🇭",s:667,e:688},{n:"Camarões",f:"🇨🇲",s:689,e:710},
+  {n:"Costa Rica",f:"🇨🇷",s:711,e:732},{n:"Paraguai",f:"🇵🇾",s:733,e:754},
+  {n:"Venezuela",f:"🇻🇪",s:755,e:776},{n:"Costa do Marfim",f:"🇨🇮",s:777,e:798},
+  {n:"Argélia",f:"🇩🇿",s:799,e:820},{n:"África do Sul",f:"🇿🇦",s:821,e:842},
+  {n:"Nova Zelândia",f:"🇳🇿",s:843,e:864},{n:"Surpresas",f:"🌍",s:865,e:900},
+  {n:"Lendas",f:"⭐",s:901,e:940},{n:"Brilhantes",f:"✨",s:941,e:980},
+];
+const TOTAL = 980;
+const GROUP_LINK = "http://bit.ly/4cPqP4k";
+
+// ════════════════════════════════════════
+//  APP STATE
+// ════════════════════════════════════════
+let currentUser = null; // { name, phone }
+let stickerData = { have: [], rep: {} };
+let currentTab = 'tracker';
+let currentFilter = 'all';
+let searchVal = '';
+let saveTimer = null;
+let qtyTarget = null;
+let qtyVal = 0;
+
+// ════════════════════════════════════════
+//  FIRESTORE HELPERS
+// ════════════════════════════════════════
+async function saveUser(phone, name) {
+  await db.collection('users').doc(phone).set({ name, phone, lastSeen: Date.now() }, { merge: true });
+}
+async function saveStickers(phone, data) {
+  await db.collection('stickers').doc(phone).set({
+    have: data.have || [],
+    rep: data.rep || {},
+    updatedAt: Date.now()
+  });
+}
+async function loadStickers(phone) {
+  const doc = await db.collection('stickers').doc(phone).get();
+  return doc.exists ? doc.data() : { have: [], rep: {} };
+}
+async function loadAllUsers() {
+  const snap = await db.collection('users').get();
+  return snap.docs.map(d => d.data());
+}
+async function loadUserStickers(phone) {
+  const doc = await db.collection('stickers').doc(phone).get();
+  return doc.exists ? doc.data() : null;
+}
+
+// ════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ════════════════════════════════════════
+//  STICKER STATE
+// ════════════════════════════════════════
+function getSt(n) {
+  if (stickerData.rep && stickerData.rep[n]) return 'rep';
+  if (stickerData.have && stickerData.have.includes(n)) return 'have';
+  return 'miss';
+}
+
+// ════════════════════════════════════════
+//  BUILD STICKER GRID
+// ════════════════════════════════════════
+function buildGrid() {
+  const wrap = document.getElementById('sectionsWrap');
+  wrap.innerHTML = '';
+  SECTIONS.forEach(sec => {
+    const secDiv = document.createElement('div');
+    secDiv.id = 'sec-' + sec.s;
+    secDiv.innerHTML = `
+      <div class="section-header">
+        <span class="section-flag">${sec.f}</span>
+        <span class="section-name">${sec.n}</span>
+        <span class="section-range">${sec.s}–${sec.e}</span>
+      </div>
+      <div class="stk-grid" id="grid-${sec.s}"></div>
+    `;
+    wrap.appendChild(secDiv);
+    const grid = secDiv.querySelector('.stk-grid');
+    for (let n = sec.s; n <= sec.e; n++) {
+      const stk = document.createElement('div');
+      stk.className = 'stk';
+      stk.id = 'stk-' + n;
+      stk.dataset.n = n;
+      stk.innerHTML = n;
+      stk.addEventListener('click', () => onStickerTap(n));
+      grid.appendChild(stk);
+    }
+  });
+  refreshGrid();
+}
+
+function refreshGrid() {
+  const haveSet = new Set(stickerData.have || []);
+  const rep = stickerData.rep || {};
+  let haveCount = 0, repCount = 0;
+
+  for (let n = 1; n <= TOTAL; n++) {
+    const el = document.getElementById('stk-' + n);
+    if (!el) continue;
+    const isRep = !!rep[n];
+    const isHave = haveSet.has(n);
+    el.className = 'stk' + (isRep ? ' rep' : isHave ? ' have' : '');
+    el.innerHTML = n + (isRep ? `<span class="stk-qty">×${rep[n]}</span>` : isHave ? '<span class="stk-check">✓</span>' : '');
+    if (isRep) repCount++;
+    else if (isHave) haveCount++;
+  }
+
+  const totalHave = haveCount + repCount;
+  const missCount = TOTAL - totalHave - repCount + repCount; // = TOTAL - haveCount - repCount
+  const miss = TOTAL - totalHave;
+  const pct = Math.round((totalHave / TOTAL) * 100);
+
+  document.getElementById('statColadas').textContent = totalHave;
+  document.getElementById('statRep').textContent = repCount;
+  document.getElementById('statMiss').textContent = miss;
+  document.getElementById('statPct').textContent = pct + '%';
+  document.getElementById('statsProgress').style.setProperty('--pct', pct + '%');
+  document.getElementById('ftHave').textContent = totalHave;
+  document.getElementById('ftRep').textContent = repCount;
+  document.getElementById('ftMiss').textContent = miss;
+
+  // Profile stats
+  document.getElementById('pColadas').textContent = totalHave;
+  document.getElementById('pRep').textContent = repCount;
+  document.getElementById('pMiss').textContent = miss;
+  const extras = Object.values(rep).reduce((a, b) => a + b, 0);
+  document.getElementById('pExtras').textContent = extras;
+  document.getElementById('profilePct').textContent = '🏆 ' + pct + '% completo';
+
+  applyFilter();
+}
+
+function applyFilter() {
+  const haveSet = new Set(stickerData.have || []);
+  const rep = stickerData.rep || {};
+  SECTIONS.forEach(sec => {
+    let vis = 0;
+    for (let n = sec.s; n <= sec.e; n++) {
+      const el = document.getElementById('stk-' + n);
+      if (!el) continue;
+      const isRep = !!rep[n];
+      const isHave = haveSet.has(n);
+      const st = isRep ? 'rep' : isHave ? 'have' : 'miss';
+      let show = true;
+      if (currentFilter === 'have' && st === 'miss') show = false;
+      if (currentFilter === 'rep' && st !== 'rep') show = false;
+      if (currentFilter === 'miss' && st !== 'miss') show = false;
+      if (searchVal && !String(n).includes(searchVal)) show = false;
+      el.classList.toggle('hidden', !show);
+      if (show) vis++;
+    }
+    const secEl = document.getElementById('sec-' + sec.s);
+    if (secEl) secEl.classList.toggle('section-hidden', vis === 0);
+  });
+}
+
+// ════════════════════════════════════════
+//  STICKER TAP
+// ════════════════════════════════════════
+function onStickerTap(n) {
+  const st = getSt(n);
+  if (st === 'miss') {
+    // → have
+    if (!stickerData.have) stickerData.have = [];
+    stickerData.have.push(n);
+    refreshGrid();
+    scheduleSave();
+  } else {
+    // → open qty modal
+    openQtyModal(n, stickerData.rep?.[n] || 0);
+  }
+}
+
+// ════════════════════════════════════════
+//  QTY MODAL
+// ════════════════════════════════════════
+function openQtyModal(n, qty) {
+  qtyTarget = n;
+  qtyVal = qty;
+  document.getElementById('qtyModalNum').textContent = '#' + n;
+  updateQtyDisplay();
+  document.getElementById('qtyModal').classList.add('open');
+}
+function closeQtyModal() {
+  document.getElementById('qtyModal').classList.remove('open');
+  qtyTarget = null;
+}
+function updateQtyDisplay() {
+  const v = document.getElementById('qtyVal');
+  const s = document.getElementById('qtySub');
+  const h = document.getElementById('qtyHint');
+  const c = document.getElementById('qtyConfirm');
+  v.textContent = qtyVal;
+  v.className = 'qty-val ' + (qtyVal === 0 ? 'is-zero' : 'is-rep');
+  s.textContent = qtyVal === 0 ? 'colada' : qtyVal === 1 ? 'repetida' : 'repetidas';
+  h.textContent = qtyVal === 0 ? '✅ Colada no álbum, sem sobras' : `🟡 ${qtyVal} ${qtyVal===1?'cópia':'cópias'} pra trocar no grupo`;
+  h.className = 'qty-hint ' + (qtyVal === 0 ? 'zero' : 'rep');
+  c.className = 'qty-confirm ' + (qtyVal === 0 ? 'is-zero' : 'is-rep');
+}
+
+document.getElementById('qtyMinus').onclick = () => { qtyVal = Math.max(0, qtyVal - 1); updateQtyDisplay(); };
+document.getElementById('qtyPlus').onclick  = () => { qtyVal = Math.min(20, qtyVal + 1); updateQtyDisplay(); };
+document.getElementById('qtyModal').onclick  = (e) => { if (e.target === document.getElementById('qtyModal')) closeQtyModal(); };
+
+document.getElementById('qtyConfirm').onclick = () => {
+  const n = qtyTarget;
+  if (!stickerData.have) stickerData.have = [];
+  if (!stickerData.rep) stickerData.rep = {};
+  stickerData.have = stickerData.have.filter(x => x !== n);
+  delete stickerData.rep[n];
+  stickerData.have.push(n);
+  if (qtyVal > 0) stickerData.rep[n] = qtyVal;
+  closeQtyModal();
+  refreshGrid();
+  scheduleSave();
+};
+
+document.getElementById('qtyRemove').onclick = () => {
+  const n = qtyTarget;
+  stickerData.have = (stickerData.have || []).filter(x => x !== n);
+  if (stickerData.rep) delete stickerData.rep[n];
+  closeQtyModal();
+  refreshGrid();
+  scheduleSave();
+};
+
+// ════════════════════════════════════════
+//  SAVE (debounced)
+// ════════════════════════════════════════
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    if (currentUser) {
+      await saveStickers(currentUser.phone, stickerData);
+      await saveUser(currentUser.phone, currentUser.name);
+    }
+  }, 800);
+}
+
+// ════════════════════════════════════════
+//  FILTER TABS
+// ════════════════════════════════════════
+document.getElementById('filterTabs').addEventListener('click', e => {
+  const btn = e.target.closest('[data-filter]');
+  if (!btn) return;
+  currentFilter = btn.dataset.filter;
+  document.querySelectorAll('.filter-tab').forEach(t => {
+    t.className = 'filter-tab' + (t === btn ? ' active-' + currentFilter : '');
+  });
+  applyFilter();
+});
+
+// ════════════════════════════════════════
+//  SEARCH
+// ════════════════════════════════════════
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchVal = e.target.value.trim();
+  applyFilter();
+  if (searchVal) {
+    const el = document.getElementById('stk-' + searchVal);
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 100);
+  }
+});
+
+// ════════════════════════════════════════
+//  BOTTOM NAV
+// ════════════════════════════════════════
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    currentTab = tab;
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    if (tab === 'matches') loadMatches();
+  });
+});
+
+// ════════════════════════════════════════
+//  MATCHES
+// ════════════════════════════════════════
+async function loadMatches() {
+  const list = document.getElementById('matchesList');
+  list.innerHTML = `
+    <div class="loading-matches">
+      <img class="loading-matches-trophy"
+        src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/FIFA_World_Cup_Trophy_2015.jpg/100px-FIFA_World_Cup_Trophy_2015.jpg"
+        alt="🏆" onerror="this.textContent='🏆';this.style.fontSize='50px'">
+      <div class="loading-matches-text">Cruzando figurinhas...</div>
+    </div>`;
+
+  try {
+    const myHave = new Set([...(stickerData.have || []), ...Object.keys(stickerData.rep || {}).map(Number)]);
+    const myRep = new Set(Object.keys(stickerData.rep || {}).map(Number));
+    const myMiss = [];
+    for (let n = 1; n <= TOTAL; n++) if (!myHave.has(n)) myMiss.push(n);
+
+    const users = await loadAllUsers();
+    const results = [];
+
+    for (const user of users) {
+      if (user.phone === currentUser.phone) continue;
+      const td = await loadUserStickers(user.phone);
+      if (!td) continue;
+      const theirHave = new Set([...(td.have || []), ...Object.keys(td.rep || {}).map(Number)]);
+      const theirRep = new Set(Object.keys(td.rep || {}).map(Number));
+      const theirMiss = new Set();
+      for (let n = 1; n <= TOTAL; n++) if (!theirHave.has(n)) theirMiss.add(n);
+      const theyGiveMe = myMiss.filter(n => theirRep.has(n));
+      const iGiveThem = [...theirMiss].filter(n => myRep.has(n));
+      const score = theyGiveMe.length + iGiveThem.length;
+      if (score > 0) results.push({ user, theyGiveMe, iGiveThem, score });
+    }
+    results.sort((a, b) => b.score - a.score);
+
+    const now = new Date();
+    document.getElementById('matchesTitle').textContent = results.length + ' ' + (results.length === 1 ? 'Match' : 'Matches');
+    document.getElementById('matchesTs').textContent = 'Atualizado ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+    if (results.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <img class="empty-trophy"
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/FIFA_World_Cup_Trophy_2015.jpg/100px-FIFA_World_Cup_Trophy_2015.jpg"
+            alt="🏆" onerror="this.textContent='🏆';this.style.fontSize='60px'">
+          <div class="empty-title">Sem matches ainda</div>
+          <div class="empty-desc">Marque suas figurinhas na aba <strong>Minhas</strong>.<br>Conforme o grupo vai cadastrando,<br>os matches aparecem aqui!</div>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = results.map(m => {
+      const isTop = m.score >= 6;
+      const giveNums = m.theyGiveMe.slice(0, 14).map(n => `<span class="match-num gold">${n}</span>`).join('') + (m.theyGiveMe.length > 14 ? `<span class="match-more">+${m.theyGiveMe.length - 14}</span>` : '');
+      const getnums = m.iGiveThem.slice(0, 14).map(n => `<span class="match-num green">${n}</span>`).join('') + (m.iGiveThem.length > 14 ? `<span class="match-more">+${m.iGiveThem.length - 14}</span>` : '');
+      return `
+        <div class="match-card ${isTop ? 'top' : ''}">
+          ${isTop ? '<div class="match-card-stripe"></div>' : ''}
+          <div class="match-user-row">
+            <div class="match-avatar">${m.user.name.charAt(0).toUpperCase()}</div>
+            <div style="flex:1;min-width:0">
+              <div class="match-name">${m.user.name}</div>
+              <div class="match-phone">📱 ${m.user.phone}</div>
+            </div>
+            <div class="match-score-box ${isTop ? 'top' : ''}">
+              <div class="match-score-val" style="color:${m.score>=6?'var(--gold)':m.score>=3?'#60A5FF':'var(--muted)'}">${m.score}</div>
+              <div class="match-score-lbl">pts</div>
+            </div>
+          </div>
+          ${m.theyGiveMe.length ? `
+            <div class="match-section">
+              <div class="match-section-title gold">🟡 ${m.user.name.split(' ')[0]} tem ${m.theyGiveMe.length} que você precisa</div>
+              <div class="match-nums">${giveNums}</div>
+            </div>` : ''}
+          ${m.iGiveThem.length ? `
+            <div class="match-section">
+              <div class="match-section-title green">🔄 Você tem ${m.iGiveThem.length} que ${m.user.name.split(' ')[0]} precisa</div>
+              <div class="match-nums">${getnums}</div>
+            </div>` : ''}
+          <button class="match-wapp-btn" onclick="openWapp('${m.user.phone}','${encodeURIComponent(m.user.name)}','${m.theyGiveMe.join(',')}','${m.iGiveThem.join(',')}')">
+            💬 Combinar troca com ${m.user.name.split(' ')[0]}
+          </button>
+        </div>`;
+    }).join('');
+
+
+
+  } catch(err) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-title">Erro ao carregar</div><div class="empty-desc">${err.message}</div></div>`;
+  }
+}
+
+window.openWapp = function(phone, nameEnc, giveStr, getStr) {
+  const name = decodeURIComponent(nameEnc);
+  const give = giveStr ? giveStr.split(',').filter(Boolean).join(', ') : '';
+  const get  = getStr  ? getStr.split(',').filter(Boolean).join(', ')  : '';
+  let msg = `Oi ${name}! 👋\n\nVi no *Figurinhas Copa 2026 POA* que temos match de troca! ⚽🔵⚪\n\n`;
+  if (give) msg += `🟡 Preciso dessas que você tem repetida:\n${give}\n\n`;
+  if (get)  msg += `🔄 Tenho essas repetidas que você precisa:\n${get}\n\n`;
+  msg += `Bora combinar a troca? 🤝`;
+  window.open(`https://wa.me/55${phone.replace(/\D/g,'')}?text=${encodeURIComponent(msg)}`);
+};
+
+document.getElementById('btnRefresh').onclick = loadMatches;
+
+// ════════════════════════════════════════
+//  REGISTER
+// ════════════════════════════════════════
+document.getElementById('btnRegister').addEventListener('click', async () => {
+  const name  = document.getElementById('inputName').value.trim();
+  const phone = document.getElementById('inputPhone').value.replace(/\D/g, '');
+  const errEl = document.getElementById('formError');
+  if (!name)          { errEl.textContent = 'Digite seu nome'; errEl.style.display = 'block'; return; }
+  if (phone.length < 10) { errEl.textContent = 'WhatsApp inválido — inclua o DDD'; errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none';
+  document.getElementById('btnRegister').textContent = 'Entrando...';
+  try {
+    await saveUser(phone, name);
+    const data = await loadStickers(phone);
+    currentUser = { name, phone };
+    stickerData = data || { have: [], rep: {} };
+    sessionStorage.setItem('fgu26', JSON.stringify(currentUser));
+    enterApp();
+  } catch(e) {
+    errEl.textContent = 'Erro: ' + e.message;
+    errEl.style.display = 'block';
+    document.getElementById('btnRegister').textContent = '✦ Entrar no sistema de trocas';
+  }
+});
+document.getElementById('inputPhone').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('btnRegister').click(); });
+
+// ════════════════════════════════════════
+//  ENTER APP
+// ════════════════════════════════════════
+function enterApp() {
+  document.getElementById('headerSub').textContent = `PORTO ALEGRE · Olá, ${currentUser.name.split(' ')[0]}!`;
+  document.getElementById('profileAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('profileName').textContent = currentUser.name;
+  document.getElementById('profilePhone').textContent = '📱 ' + currentUser.phone;
+  buildGrid();
+  showScreen('app');
+}
+
+// ════════════════════════════════════════
+//  LOGOUT
+// ════════════════════════════════════════
+document.getElementById('btnLogout').addEventListener('click', () => {
+  if (!confirm('Sair da conta?')) return;
+  sessionStorage.removeItem('fgu26');
+  currentUser = null;
+  stickerData = { have: [], rep: {} };
+  currentTab = 'tracker';
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', i===0));
+  document.querySelectorAll('.tab-content').forEach((t,i) => t.classList.toggle('active', i===0));
+  showScreen('register');
+});
+
+// ════════════════════════════════════════
+//  HERO DECORATIONS
+// ════════════════════════════════════════
+function buildHeroDecor() {
+  const stars = document.getElementById('heroStars');
+  for (let i = 0; i < 20; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = 1 + Math.random() * 2;
+    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*70}%;animation-delay:${Math.random()*3}s;animation-duration:${2+Math.random()*3}s`;
+    stars.appendChild(s);
+  }
+  const rays = document.getElementById('heroRays');
+  for (let i = -3; i <= 3; i++) {
+    const r = document.createElement('div');
+    r.className = 'ray';
+    r.style.cssText = `left:50%;height:85%;transform:translateX(-50%) rotate(${i*20}deg)`;
+    rays.appendChild(r);
+  }
+}
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+async function init() {
+  buildHeroDecor();
+  const saved = sessionStorage.getItem('fgu26');
+  if (saved) {
+    try {
+      const u = JSON.parse(saved);
+      const data = await loadStickers(u.phone);
+      currentUser = u;
+      stickerData = data || { have: [], rep: {} };
+      await saveUser(u.phone, u.name); // update lastSeen
+      enterApp();
+      return;
+    } catch(e) { sessionStorage.removeItem('fgu26'); }
+  }
+  showScreen('register');
+}
+
+init();
+
+// ════════════════════════════════════════
+//  SELF DOWNLOAD
+// ════════════════════════════════════════
+function downloadSelf() {
+  const html = document.documentElement.outerHTML;
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'figurinhas-copa2026-poa.html';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); document.body.removeChild(a); }, 1000);
+}
+
+</script>
+
+</body>
+</html>
